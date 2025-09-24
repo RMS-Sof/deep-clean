@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deep Cleaning Techniques — Coding, Debugging & Refactoring</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css">
+  <style>
+    body { background: #f7f9fb; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+    .hero { padding: 2rem 1rem; margin-bottom: 1rem; background: linear-gradient(90deg,#eef2ff, #f0f9ff); border-radius: .75rem; }
+    .plate { background: white; border-radius: .75rem; padding: 1.25rem; box-shadow: 0 6px 18px rgba(20,30,60,0.06); }
+    .principle { border-left: 4px solid #334155; padding-left: .8rem; margin-bottom: .6rem; }
+    pre { font-size: .95rem; }
+    .code-actions { position: absolute; right: 0.5rem; top: 0.5rem; }
+    .code-card { position: relative; }
+    .muted { color: #6b7280; }
+    .kbd { background:#111827;color:#fff;padding:.15rem .4rem;border-radius:.35rem;font-size:.85rem }
+  </style>
+</head>
+<body>
+  <div class="container my-4">
+    <div class="hero d-flex justify-content-between align-items-start gap-3">
+      <div>
+        <h1 class="h3">Deep Cleaning Techniques in Software: Coding, Debugging & Refactoring -          By Prof. Rahul M. Samant </h1>
+        <p class="muted">An intellectual, structured web app that presents guiding principles and concrete code examples (Java, C, Python) demonstrating deep-clean practices: clarity, correctness, performance, and maintainability.</p>
+      </div>
+      <div class="text-end">
+        <small class="muted">Academic tone • Practical examples • Before & after refactors</small>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-lg-4">
+        <div class="plate">
+          <h5>Guiding Principles</h5>
+          <p class="muted">A compact set of axioms for deep-cleaning codebases; treat these as canonical heuristics when auditing or refactoring systems.</p>
+
+          <div class="principle">
+            <strong>1. Correctness as first principle</strong>
+            <div class="muted">Prioritise invariants, unit tests, contracts, and edge-case reasoning before performance micro-optimisations.</div>
+          </div>
+
+          <div class="principle">
+            <strong>2. Minimal cognitive load</strong>
+            <div class="muted">Prefer explicitness and simplicity: small functions, clear names, and localised state reduce mental burden.</div>
+          </div>
+
+          <div class="principle">
+            <strong>3. Idempotent refactoring</strong>
+            <div class="muted">Refactors should be behaviour-preserving and reversible via version control; use tests to verify.</div>
+          </div>
+
+          <div class="principle">
+            <strong>4. Observability & diagnostics</strong>
+            <div class="muted">Add structured logging, meaningful metrics, and deterministic repro steps for failures.</div>
+          </div>
+
+          <div class="principle">
+            <strong>5. Measure, then optimise</strong>
+            <div class="muted">Use profiling to guide performance work. Optimize hot paths, not code smell alone.</div>
+          </div>
+
+          <hr />
+          <h6>Cleaning Checklist</h6>
+          <ol class="small">
+            <li>Reproduce failure deterministically.</li>
+            <li>Add/extend tests for the observed behaviour.</li>
+            <li>Isolate minimal failing example.</li>
+            <li>Refactor to explicit abstractions.</li>
+            <li>Run full test suite; benchmark if needed.</li>
+            <li>Document the rationale & add code comments sparingly.</li>
+          </ol>
+        </div>
+
+        <div class="mt-3 plate">
+          <h6>Debugging Heuristics</h6>
+          <ul class="small">
+            <li><strong>Delta debugging:</strong> reduce inputs to smallest failing case.</li>
+            <li><strong>Binary search on revisions:</strong> use git bisect for regressions.</li>
+            <li><strong>Assume nothing:</strong> check data shapes, units, timezones, precisions.</li>
+            <li><strong>Repro + Hypothesis:</strong> form & test explicit hypotheses; log in the format (time, context, state).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-lg-8">
+        <div class="plate">
+          <h5>Concrete Examples: Before → After</h5>
+          <p class="muted">Each example demonstrates an anti-pattern, the diagnostic reasoning, and a refactored solution that adheres to the guiding principles.</p>
+
+          <ul class="nav nav-tabs" id="langTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="java-tab" data-bs-toggle="tab" data-bs-target="#java" type="button" role="tab">Java</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="c-tab" data-bs-toggle="tab" data-bs-target="#c" type="button" role="tab">C</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="py-tab" data-bs-toggle="tab" data-bs-target="#python" type="button" role="tab">Python</button>
+            </li>
+          </ul>
+
+          <div class="tab-content mt-3" id="langTabsContent">
+            <!-- JAVA -->
+            <div class="tab-pane fade show active" id="java" role="tabpanel">
+
+              <div class="code-card mb-3 plate">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <h6>Example 1 — Java: Null-handling & Single Responsibility</h6>
+                    <small class="muted">Anti-pattern: sprawling method that validates, parses, and computes; uses nulls liberally.</small>
+                  </div>
+                  <div class="code-actions">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="copyCode('java1-before')">Copy</button>
+                  </div>
+                </div>
+
+                <pre><code class="language-java" id="java1-before">// Before: monolithic method, nulls, and unclear contract
+public class Stats {
+    public static double average(Integer[] values) {
+        if (values == null) return 0; // silent behaviour
+        int sum = 0; int count = 0;
+        for (Integer v : values) {
+            if (v == null) continue;
+            sum += v; count++;
+        }
+        return count == 0 ? 0 : (double) sum / count;
+    }
+}
+</code></pre>
+
+                <div class="mt-2">
+                  <strong>Refactor rationale:</strong> enforce non-null contract, separate validation, return OptionalDouble to signal emptiness, and add unit tests.
+                </div>
+
+                <hr />
+
+                <pre><code class="language-java" id="java1-after">// After: explicit contract, separation of concerns, and clearer API
+import java.util.OptionalDouble;
+import java.util.Objects;
+
+public class Stats {
+    // Computes average of non-null integers. Throws IllegalArgumentException if array is null.
+    public static OptionalDouble average(Integer[] values) {
+        Objects.requireNonNull(values, "values must not be null");
+        long count = 0;
+        long sum = 0;
+        for (Integer v : values) {
+            if (v != null) { sum += v; count++; }
+        }
+        return count == 0 ? OptionalDouble.empty() : OptionalDouble.of((double) sum / count);
+    }
+}
+</code></pre>
+              </div>
+
+              <div class="code-card mb-3 plate">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <h6>Example 2 — Java: Resource management & exceptions</h6>
+                    <small class="muted">Anti-pattern: manual resource handling and catch-all exceptions that hide root causes.</small>
+                  </div>
+                  <div class="code-actions">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="copyCode('java2-before')">Copy</button>
+                  </div>
+                </div>
+
+                <pre><code class="language-java" id="java2-before">// Before: manual close in finally and swallowing exceptions
+public void writeFile(String path, String data) {
+    FileWriter fw = null;
+    try {
+        fw = new FileWriter(path);
+        fw.write(data);
+    } catch (Exception e) {
+        // swallow
+    } finally {
+        try { if (fw != null) fw.close(); } catch (Exception ignored) {}
+    }
+}
+</code></pre>
+
+                <div class="mt-2"><strong>Refactor rationale:</strong> use try-with-resources and preserve exception information.</div>
+
+                <hr />
+
+                <pre><code class="language-java" id="java2-after">// After: try-with-resources and explicit checked exception propagation
+import java.io.FileWriter;
+import java.io.IOException;
+
+public void writeFile(String path, String data) throws IOException {
+    try (FileWriter fw = new FileWriter(path)) {
+        fw.write(data);
+    }
+}
+</code></pre>
+              </div>
+
+            </div>
+
+            <!-- C -->
+            <div class="tab-pane fade" id="c" role="tabpanel">
+
+              <div class="code-card mb-3 plate">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <h6>Example 1 — C: Buffer-management & off-by-one</h6>
+                    <small class="muted">Anti-pattern: unsafe strncpy usage and implicit length assumptions.</small>
+                  </div>
+                  <div class="code-actions">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="copyCode('c1-before')">Copy</button>
+                  </div>
+                </div>
+
+                <pre><code class="language-c" id="c1-before">/* Before: potential buffer overflow and non-checked return values */
+void greet(const char *name) {
+    char buf[32];
+    strncpy(buf, name, strlen(name)); // incorrect usage: does not null-terminate
+    printf("Hello %s\n", buf);
+}
+</code></pre>
+
+                <div class="mt-2"><strong>Refactor rationale:</strong> use snprintf, validate inputs and explicit null-termination.</div>
+
+                <hr />
+
+                <pre><code class="language-c" id="c1-after">/* After: bounded write and defensive checks */
+#include <stdio.h>
+#include <string.h>
+
+void greet(const char *name) {
+    if (name == NULL) name = "(null)";
+    char buf[32];
+    snprintf(buf, sizeof(buf), "%s", name); // always NUL-terminates
+    printf("Hello %s\n", buf);
+}
+</code></pre>
+              </div>
+
+              <div class="code-card mb-3 plate">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <h6>Example 2 — C: Memory leaks and ownership clarity</h6>
+                    <small class="muted">Anti-pattern: unclear ownership and missing checks.</small>
+                  </div>
+                  <div class="code-actions">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="copyCode('c2-before')">Copy</button>
+                  </div>
+                </div>
+
+                <pre><code class="language-c" id="c2-before">/* Before: allocate but never free under some conditions */
+char* make_string(const char *src) {
+    size_t n = strlen(src);
+    char *buf = malloc(n + 1);
+    if (!buf) return NULL; // caller might not check
+    strcpy(buf, src);
+    // ...
+    return buf; // caller must free, but contract undocumented
+}
+</code></pre>
+
+                <div class="mt-2"><strong>Refactor rationale:</strong> document ownership, return error codes, or use caller-allocated buffers.</div>
+
+                <hr />
+
+                <pre><code class="language-c" id="c2-after">/* After: explicit ownership and documented contract */
+#include <stdlib.h>
+#include <string.h>
+
+/* Caller: provides buffer and capacity; function returns 0 on success */
+int make_string_into(const char *src, char *dst, size_t cap) {
+    if (!src || !dst || cap == 0) return -1;
+    size_t n = strlen(src);
+    if (n + 1 > cap) return -2; // insufficient capacity
+    memcpy(dst, src, n + 1);
+    return 0;
+}
+</code></pre>
+              </div>
+
+            </div>
+
+            <!-- PYTHON -->
+            <div class="tab-pane fade" id="python" role="tabpanel">
+
+              <div class="code-card mb-3 plate">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <h6>Example 1 — Python: Implicit mutation & observability</h6>
+                    <small class="muted">Anti-pattern: functions that mutate arguments unexpectedly and no logging.</small>
+                  </div>
+                  <div class="code-actions">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="copyCode('py1-before')">Copy</button>
+                  </div>
+                </div>
+
+                <pre><code class="language-python" id="py1-before"># Before: mutates list in-place and hides exceptions
+def sanitize(rows):
+    try:
+        rows = [r.strip() for r in rows]
+        rows[:] = [r for r in rows if r]
+    except Exception:
+        return []
+    return rows
+</code></pre>
+
+                <div class="mt-2"><strong>Refactor rationale:</strong> avoid implicit mutability, propagate exceptions or handle them narrowly, add logging.</div>
+
+                <hr />
+
+                <pre><code class="language-python" id="py1-after"># After: pure function, explicit contracts, and logging for diagnostics
+import logging
+from typing import List
+
+logger = logging.getLogger(__name__)
+
+def sanitize(rows: List[str]) -> List[str]:
+    if rows is None:
+        raise TypeError("rows must be a list of strings")
+    cleaned = []
+    for r in rows:
+        try:
+            s = r.strip()
+        except AttributeError as e:
+            logger.debug("Invalid row: %r", r)
+            raise
+        if s:
+            cleaned.append(s)
+    return cleaned
+</code></pre>
+              </div>
+
+              <div class="code-card mb-3 plate">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <h6>Example 2 — Python: Performance & clarity (use idiomatic constructs)</h6>
+                    <small class="muted">Anti-pattern: repeated expensive operation inside loops.</small>
+                  </div>
+                  <div class="code-actions">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="copyCode('py2-before')">Copy</button>
+                  </div>
+                </div>
+
+                <pre><code class="language-python" id="py2-before"># Before: repeated attribute lookups and no local caching
+def count_values(items):
+    counts = {}
+    for it in items:
+        key = it.get_key()  # expensive
+        counts[key] = counts.get(key, 0) + 1
+    return counts
+</code></pre>
+
+                <div class="mt-2"><strong>Refactor rationale:</strong> cache attribute lookups and use collections.Counter when appropriate.</div>
+
+                <hr />
+
+                <pre><code class="language-python" id="py2-after"># After: cache expensive calls and use standard library
+from collections import Counter
+
+def count_values(items):
+    keys = (it.get_key() for it in items)
+    return Counter(keys)
+</code></pre>
+              </div>
+
+            </div>
+
+          </div>
+
+          <hr />
+
+          <h6>Meta: How to use these examples academically</h6>
+          <ol class="small">
+            <li>Read the "Before" to identify anti-patterns and hypothesise why a bug or maintenance problem might occur.</li>
+            <li>Compare the "After" refactor to the principles plate and mark which principles it enforces.</li>
+            <li>Write unit tests that codify the expected behaviour before applying the refactor (test-first when possible).</li>
+            <li>Consider edge-cases and performance: add micro-benchmarks if improving hot paths.</li>
+          </ol>
+
+        </div>
+      </div>
+    </div>
+
+   
+
+    <footer class="mt-4 small muted text-center">Created by Prof. Rahul M. Samant  |  HOD-IT, NBNSTIC for academic study & practical application — adapt with tests and profiling.</footer>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Initialize syntax highlighting
+    document.querySelectorAll('pre code').forEach((el) => hljs.highlightElement(el));
+
+    function copyCode(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      navigator.clipboard.writeText(el.innerText).then(() => {
+        const btn = event.currentTarget;
+        btn.innerText = 'Copied';
+        setTimeout(() => btn.innerText = 'Copy', 1000);
+      });
+    }
+
+    // Download the full HTML
+   // document.getElementById('downloadBtn').addEventListener('click', function() {
+      //const html = '<!doctype html>' + document.documentElement.outerHTML;
+     // const blob = new Blob([html], {type: 'text/html'});
+     // const url = URL.createObjectURL(blob);
+      //const a = document.createElement('a');
+     // a.href = url; a.download = 'deep_cleaning_techniques.html';
+     // document.body.appendChild(a); a.click(); a.remove();
+     // URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
